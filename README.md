@@ -8,7 +8,7 @@
 
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=for-the-badge&logo=googlechrome&logoColor=white)](https://clmpnn.github.io/LearneJP)
 [![GitHub Pages](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-222?style=for-the-badge&logo=github)](https://pages.github.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 [**🌐 Try LearneJP →**](https://clmpnn.github.io/LearneJP)
 
@@ -41,7 +41,7 @@ LearneJP is a free JLPT study app that runs entirely in your browser — no inst
 ## 🚀 Getting Started
 
 ```bash
-git clone [https://github.com/clmpnn/LearneJP.git](https://github.com/clmpnn/LearneJP.git)
+git clone https://github.com/clmpnn/LearneCN.git
 cd LearneJP
 # open index.html directly, or serve locally:
 python -m http.server 8000
@@ -55,7 +55,7 @@ Then visit `http://localhost:8000` in your browser.
 
 ## 📄 License
 
-Released under the MIT License. Free to use, learn from, and build on.
+The code is GPL-3.0-or-later, see [LICENSE](LICENSE).
 
 ---
 
