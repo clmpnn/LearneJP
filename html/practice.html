@@ -48,7 +48,7 @@
         <h2>JLPT Practice</h2>
 
         <div class="practice-controls">
-            <select id="levelSelect">
+            <select id="levelSelect" aria-label="JLPT level">
                 <option value="n5">N5</option>
                 <option value="n4">N4</option>
                 <option value="n3">N3</option>
@@ -88,7 +88,12 @@
         </div>
 
         <div id="listeningSection" class="practice-content hidden">
-            <audio id="audioPlayer" controls preload="none"></audio>
+            <audio id="audioPlayer" controls preload="none" hidden></audio>
+            <div id="listenControls" class="listen-controls">
+                <button type="button" id="listenBtn" class="theme-btn theme-btn-primary">🔊 Listen</button>
+                <button type="button" id="listenSlowBtn" class="theme-btn theme-btn-secondary">Slower</button>
+                <p id="listenNote" class="field-hint">Your browser reads the text aloud. You can read it after you answer.</p>
+            </div>
             <div id="listeningQuiz"></div>
         </div>
 
@@ -106,7 +111,7 @@
         <a href="https://github.com/clmpnn/LearneJP">Source code</a></p>
 </footer>
 
-<script defer src="../js/audio-base.js"></script>
+<script defer src="../js/speech.js"></script>
 <script defer src="../js/practice-data.js"></script>
 <script defer src="../js/practice.js"></script>
 </body>

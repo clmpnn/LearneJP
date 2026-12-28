@@ -70,7 +70,7 @@ toggleFields();
 
 function toggleFields() {
     const section = sectionInput.value;
-    passageField.classList.toggle('hidden-field', section !== 'reading');
+    passageField.classList.toggle('hidden-field', section !== 'reading' && section !== 'listening');
     audioField.classList.toggle('hidden-field', section !== 'listening');
     imageField.classList.toggle('hidden-field', section !== 'listening');
 }
@@ -185,11 +185,13 @@ adminForm.addEventListener('submit', (e) => {
 
     if (section === 'listening') {
         const audio = audioInput.value.trim();
-        if (!audio) {
-            showStatus('Audio path is required for Listening questions.', 'error');
+        const passage = passageInput.value.trim();
+        if (!audio && !passage) {
+            showStatus('A Listening question needs a text to read aloud, or a recording.', 'error');
             return;
         }
-        item.audio = audio;
+        if (passage) item.passage = passage;
+        if (audio) item.audio = audio;
         const image = embeddedImage || imageInput.value.trim();
         if (image) item.image = image;
     }

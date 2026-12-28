@@ -60,47 +60,7 @@
     }
 
     // ===================== PRONUNCIATION =====================
-    // Same voice-ranking approach as js/characters.js: prefer neural voices,
-    // then standard system voices, then any Japanese voice at all.
-
-    const speech = window.speechSynthesis || null;
-    let jpVoice = null;
-
-    function pickJapaneseVoice() {
-        if (!speech) return null;
-        const japanese = speech.getVoices()
-            .filter(v => (v.lang || '').toLowerCase().startsWith('ja'));
-        if (japanese.length === 0) return null;
-        const rank = v => {
-            const n = v.name.toLowerCase();
-            if (n.includes('google')) return 0;
-            if (n.includes('natural') || n.includes('online')) return 1;
-            if (n.includes('enhanced') || n.includes('premium')) return 2;
-            if (n.includes('nanami') || n.includes('keita')) return 3;
-            if (n.includes('kyoko') || n.includes('otoya')) return 4;
-            return 5;
-        };
-        japanese.sort((a, b) =>
-            rank(a) - rank(b) || (b.localService === true) - (a.localService === true));
-        return japanese[0];
-    }
-
-    if (speech) {
-        jpVoice = pickJapaneseVoice();
-        speech.onvoiceschanged = () => { jpVoice = pickJapaneseVoice(); };
-    }
-
-    function speakJapanese(text) {
-        if (!speech || !text) return;
-        speech.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'ja-JP';
-        if (!jpVoice) jpVoice = pickJapaneseVoice();
-        if (jpVoice) utterance.voice = jpVoice;
-        utterance.rate = 0.85; // full sentences, gently slowed
-        utterance.pitch = 1;
-        speech.speak(utterance);
-    }
+    // The voice itself is in js/speech.js.
 
     const speechAvailable = Boolean(speech);
 

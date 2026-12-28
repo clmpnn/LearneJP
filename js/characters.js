@@ -138,54 +138,6 @@ const KATAKANA_CHARTS = [
     }
 ];
 
-// ===================== PRONUNCIATION (Web Speech API) =====================
-// Speaks through the best Japanese voice installed in the browser. Neural
-// voices ("Google 日本語", Microsoft "…Natural") sound the most accurate, so
-// they are preferred, then the standard system voices, then any ja-JP voice.
-// No audio files are needed and locally installed voices work offline.
-
-const speech = window.speechSynthesis || null;
-let jpVoice = null;
-
-function pickJapaneseVoice() {
-    if (!speech) return null;
-    const japanese = speech.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('ja'));
-    if (japanese.length === 0) return null;
-    const rank = v => {
-        const n = v.name.toLowerCase();
-        if (n.includes('google')) return 0;                          // Chrome neural
-        if (n.includes('natural') || n.includes('online')) return 1; // Edge neural
-        if (n.includes('enhanced') || n.includes('premium')) return 2; // Apple upgraded
-        if (n.includes('nanami') || n.includes('keita')) return 3;
-        if (n.includes('kyoko') || n.includes('otoya')) return 4;
-        return 5;
-    };
-    japanese.sort((a, b) =>
-        rank(a) - rank(b) || (b.localService === true) - (a.localService === true));
-    return japanese[0];
-}
-
-if (speech) {
-    jpVoice = pickJapaneseVoice();
-    // Chrome fills its voice list asynchronously, so re-pick when it arrives.
-    speech.onvoiceschanged = () => { jpVoice = pickJapaneseVoice(); };
-}
-
-function speakJapanese(text) {
-    if (!speech || !text) return;
-    speech.cancel(); // stop anything still playing
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ja-JP';
-    if (!jpVoice) jpVoice = pickJapaneseVoice();
-    if (jpVoice) utterance.voice = jpVoice;
-    // Learner pacing: single characters slowest, words gently slowed.
-    // Much below these rates most engines start to sound stretched
-    // and unnatural rather than merely slow.
-    utterance.rate = [...text].length === 1 ? 0.7 : 0.8;
-    utterance.pitch = 1;
-    speech.speak(utterance);
-}
-
 // ===================== KANA RENDERING =====================
 
 function renderKanaCharts(container, charts) {
@@ -196,7 +148,9 @@ function renderKanaCharts(container, charts) {
         html += '<table class="kana-table"><tbody>';
         chart.rows.forEach(([label, cells]) => {
             html += '<tr>';
-            html += `<th class="kana-rowlabel">${label}</th>`;
+            html += label
+                ? `<th scope="row" class="kana-rowlabel">${label}</th>`
+                : '<td class="kana-rowlabel"></td>';
             cells.forEach(cell => {
                 if (!cell) {
                     html += '<td class="kana-cell kana-empty"></td>';
@@ -225,7 +179,7 @@ renderKanaCharts(document.getElementById('katakanaCharts'), KATAKANA_CHARTS);
 [document.getElementById('hiraganaCharts'), document.getElementById('katakanaCharts')].forEach(container => {
     container.addEventListener('click', (e) => {
         const cell = e.target.closest('.kana-speakable');
-        if (cell) speakJapanese(cell.dataset.say);
+        if (cell) speakJapanese(cell.dataset.say, 0.7); // one sound, slowly
     });
 });
 
@@ -379,7 +333,7 @@ modalJisho.addEventListener('click', () => {
 modalSay.addEventListener('click', () => {
     if (!currentModalEntry) return;
     const primary = (currentModalEntry.kun[0] || currentModalEntry.on[0] || '').replace(/[.\-]/g, '');
-    speakJapanese(primary);
+    speakJapanese(primary, 0.8);
 });
 
 // Render readings as tappable chips that pronounce themselves. The spoken
@@ -396,7 +350,7 @@ function fillReadingChips(container, readings) {
         chip.className = 'say-chip';
         chip.title = 'Play pronunciation';
         chip.textContent = displayReading(reading);
-        chip.addEventListener('click', () => speakJapanese(reading.replace(/[.\-]/g, '')));
+        chip.addEventListener('click', () => speakJapanese(reading.replace(/[.\-]/g, ''), 0.8));
         container.appendChild(chip);
     });
 }

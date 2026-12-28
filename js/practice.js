@@ -22,6 +22,9 @@ let currentMode = 'grammar';
 let currentIndex = 0;
 let dataLoaded = false;
 
+// A passage with a gap to fill makes no sense when it is read aloud.
+const HAS_GAP = /[（(]\s*[ア-ンA-Z0-9１-９]?\s*[）)]|[_＿]{2,}/;
+
 // ===================== PERFORMANCE TRACKING =====================
 // Every answer (in either mode) is recorded per question in localStorage.
 // "Performance" selection uses those records: questions you keep missing are
@@ -126,6 +129,10 @@ const readingQuiz = document.getElementById('readingQuiz');
 const listeningQuiz = document.getElementById('listeningQuiz');
 
 const audioPlayer = document.getElementById('audioPlayer');
+const listenControls = document.getElementById('listenControls');
+const listenBtn = document.getElementById('listenBtn');
+const listenSlowBtn = document.getElementById('listenSlowBtn');
+const listenNote = document.getElementById('listenNote');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const questionCounter = document.getElementById('questionCounter');
@@ -281,6 +288,8 @@ function switchMode(mode) {
     currentMode = mode;
     currentIndex = 0;
     resetPerfSession();
+    window.speechSynthesis?.cancel();
+    audioPlayer.pause();
 
     Object.entries(sectionsByMode).forEach(([key, refs]) => {
         refs.tab.classList.toggle('active', key === mode);
@@ -290,8 +299,36 @@ function switchMode(mode) {
     renderQuestion();
 }
 
+// LISTENING
+// ---------
+// The site has no recordings. It reads the reading passages aloud with the
+// Japanese voice of the browser, and shows the text after the answer. Questions
+// from the Add page may bring a recording of their own.
+
 function getCurrentSet() {
-    return practiceData[currentLevel]?.[currentMode] || [];
+    const level = practiceData[currentLevel] || {};
+    if (currentMode !== 'listening') return level[currentMode] || [];
+
+    const passages = (level.reading || []).filter(q =>
+        q.passage && !HAS_GAP.test(q.passage) && !HAS_GAP.test(q.question));
+    return [...(level.listening || []), ...passages];
+}
+
+function prepareListening(item) {
+    window.speechSynthesis?.cancel();
+    audioPlayer.pause();
+    audioPlayer.hidden = !item.audio;
+    listenControls.hidden = Boolean(item.audio);
+    if (item.audio) {
+        audioPlayer.src = item.audio;
+        audioPlayer.load();
+        return;
+    }
+    listenBtn.onclick = () => speakJapanese(item.passage, 0.9);
+    listenSlowBtn.onclick = () => speakJapanese(item.passage, 0.7);
+    if (!window.speechSynthesis) {
+        listenNote.textContent = 'This browser cannot read text aloud. Try Chrome, Edge or Safari.';
+    }
 }
 
 function shuffleChoices(item) {
@@ -354,19 +391,10 @@ function renderQuestion() {
         html += `<p class="passage">${item.passage}</p>`;
     }
 
-    if (currentMode === 'listening' && item.audio) {
-        // The clips are the bulk of this repository, and GitHub Pages re-uploads
-        // the whole site on every deploy. Setting window.AUDIO_BASE (see
-        // html/practice.html) points them at a host outside the Pages artifact
-        // without touching the data file. Unset, it behaves exactly as before.
-        audioPlayer.src = window.AUDIO_BASE
-            ? window.AUDIO_BASE.replace(/\/$/, '') + item.audio.replace(/^\.\./, '')
-            : item.audio;
-        audioPlayer.load();
-    }
+    if (currentMode === 'listening') prepareListening(item);
 
     if (currentMode === 'listening' && item.image) {
-        html += `<img class="listening-image" loading="lazy" decoding="async" src="${item.image}" alt="Listening question image" onerror="this.style.display='none';">`;
+        html += `<img class="listening-image" loading="lazy" decoding="async" src="${item.image}" alt="Picture for this question" onerror="this.style.display='none';">`;
     }
 
     html += `<p class="question-text">${item.question}</p>`;
@@ -375,7 +403,7 @@ function renderQuestion() {
         html += `<button class="choice-btn" data-index="${i}">${choice}</button>`;
     });
     html += '</div>';
-    html += '<div class="feedback"></div>';
+    html += '<div class="feedback" role="status"></div>';
     html += '<button id="deleteQuestionBtn">Delete This Question</button>';
 
     container.innerHTML = html;
@@ -428,6 +456,14 @@ function checkAnswer(btn, correctIndex, feedback, item) {
         feedback.textContent = 'Incorrect. The correct answer is highlighted.';
         feedback.className = 'feedback incorrect-text';
     }
+
+    if (currentMode === 'listening' && item.passage) {
+        const text = document.createElement('p');
+        text.className = 'passage';
+        text.lang = 'ja';
+        text.textContent = item.passage;
+        feedback.after(text);
+    }
 }
 
 function deleteCurrentQuestion() {
@@ -437,16 +473,15 @@ function deleteCurrentQuestion() {
     const shown = selectionMode === 'performance' && perfHistory[perfPointer]
         ? perfHistory[perfPointer]
         : set[currentIndex];
-    const removeIndex = set.indexOf(shown);
-    if (removeIndex === -1) return;
+    // A listening question can come from the reading passages.
+    const lists = Object.values(practiceData[currentLevel]);
+    const list = lists.find(l => l.includes(shown));
+    if (!list) return;
 
     const confirmed = confirm(`Delete this ${currentMode} question? This cannot be undone until you replace js/practice-data.js with the freshly downloaded copy.`);
     if (!confirmed) return;
 
-    set.splice(removeIndex, 1);
-
-    if (currentIndex >= set.length) currentIndex = set.length - 1;
-    if (currentIndex < 0) currentIndex = 0;
+    list.splice(list.indexOf(shown), 1);
 
     renderQuestion();
     downloadUpdatedData();
