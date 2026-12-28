@@ -1,64 +1,63 @@
-<div align="center">
+# LearneJP
 
-# 🎴 LearneJP
+[![Check and publish](https://github.com/clmpnn/LearneJP/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/clmpnn/LearneJP/actions/workflows/deploy-pages.yml)
 
-### A free, browser-based JLPT study companion
+A free study site for Japanese and the JLPT, from the first hiragana to N1. It runs
+in the browser, with no account and nothing to install.
 
-**Kanji writing practice · N5–N1 quizzes · Kana charts · Built-in dictionary**
+**Open it:** https://clmpnn.github.io/LearneJP/
 
-[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=for-the-badge&logo=googlechrome&logoColor=white)](https://clmpnn.github.io/LearneJP)
-[![GitHub Pages](https://img.shields.io/badge/hosted%20on-GitHub%20Pages-222?style=for-the-badge&logo=github)](https://pages.github.com/)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+![The dictionary takes a sentence apart. Every word has its reading below it, and a second line shows the literal meaning with the role of each particle.](screenshots/sentence.png)
 
-[**🌐 Try LearneJP →**](https://clmpnn.github.io/LearneJP)
+## What it does
 
-</div>
+- Leads through 60 stages with 237 lessons, and brings questions back when you are
+  about to forget them
+- Takes a sentence apart, with the reading and the meaning of every word
+- Shows the stroke order of 2,560 characters, and lets you trace them
+- Looks up 22,620 common words
+- Shows all kana, and 2,383 kanji with readings and meanings
+- Explains keigo, the polite forms
+- Asks 4,664 practice questions for N5 to N1. The ones you miss come back sooner
+- Reads short texts aloud with the Japanese voice of your browser, for listening
+- Lets you add your own questions
 
----
+## How it is built
 
-## 📖 What is LearneJP?
+- Plain JavaScript, HTML and CSS, with no framework and no build step
+- The dictionary, the kanji and the strokes come from open data: JMdict, KANJIDIC2 and
+  KanjiVG
+- Japanese is written without spaces. So `js/sentence.js` looks for the cut that explains
+  the whole line with the fewest and best known words, and turns each verb back into its
+  dictionary form
+- GitHub checks every practice question before each release: four different choices,
+  one right answer, and nothing twice
 
-LearneJP is a free JLPT study app that runs entirely in your browser — no installs, no accounts, no ads. It covers everything from your very first hiragana to full N1-level sentences, with **60 stages and 237 lessons** guiding the order you should tackle them in.
+If you have two minutes, these show the project best:
 
-## ✨ Features
+- [How a sentence is taken apart](js/sentence.js)
+- [What is checked in the questions](tools/check-questions.js)
+- [How the vocabulary questions are made](tools/build-vocabulary.js)
 
-- **✍️ Writing Practice** — trace every kana and kanji by hand with numbered stroke order, replay animated strokes, and zoom or pan the canvas (two-finger slide on touch devices)
-- **🈴 Kana & Kanji Charts** — complete hiragana and katakana tables with audio, plus every JLPT kanji with readings, meanings, and stroke order — tap anything to hear it spoken
-- **📝 JLPT Quizzes** — practice questions spanning N5 through N1
-- **📚 Built-in Dictionary** — look up Japanese words without leaving the app
-- **➕ Add Your Own Content** — upload custom practice questions with listening audio and images; images are embedded directly into the question data and auto-resized, no separate files to manage
-- **🗺️ Start From Zero** — a guided path with eight opening stages for absolute beginners, explaining *why* the order matters before you dive in
+Known limits are in [the notes](docs/NOTES.md), such as three sentences that it still
+reads wrong.
 
-## 🧭 Learning Path
+## Run it on your machine
 
-| Level | What it covers |
-|---|---|
-| Start from Zero | First kana → first simple sentences |
-| N5 – N4 | Foundational vocabulary, grammar, and kanji |
-| N3 – N2 | Intermediate reading, listening, and kanji depth |
-| N1 | Advanced vocabulary, grammar nuance, and kanji mastery |
+    git clone https://github.com/clmpnn/LearneJP.git
+    cd LearneJP
+    python -m http.server 8000
 
-## 🚀 Getting Started
+Then open http://localhost:8000.
 
-```bash
-git clone https://github.com/clmpnn/LearneCN.git
-cd LearneJP
-# open index.html directly, or serve locally:
-python -m http.server 8000
-```
+## Run the checks
 
-Then visit `http://localhost:8000` in your browser.
+    node tools/check-questions.js
+    node tools/check-links.js
 
-## 🌍 Live Site
+## License
 
-👉 **[clmpnn.github.io/LearneJP](https://clmpnn.github.io/LearneJP)**
-
-## 📄 License
-
-The code is GPL-3.0-or-later, see [LICENSE](LICENSE).
-
----
-
-<div align="center">
-Made with ❤️ for anyone learning Japanese, one stroke at a time.
-</div>
+The code is GPL-3.0-or-later, see [LICENSE](LICENSE). The dictionary, the kanji and the
+stroke data keep their own licenses: JMdict and KANJIDIC2 are © EDRDG (CC BY-SA 4.0),
+and KanjiVG is © Ulrich Apel (CC BY-SA 3.0). The vocabulary questions for N4 to N1 are
+made from JMdict and share its license.

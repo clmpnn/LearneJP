@@ -9,23 +9,26 @@ changing things. Most of the reasoning lives next to what it explains — see
 The obvious tidy-up is to move the pages up a level and delete the meta-refresh
 in `index.html`. Don't.
 
-The practice data hardcodes relative media paths — 925 `../audio/…` and 921
-`../images/…` in `js/practice-data.js`, plus another 894 in
-`practice-data.json`. The Add page writes new ones in the same form, so every
-question set a user has already exported uses them too. Moving the pages breaks
-all of them at once, silently: the page still loads, the clip just never plays.
+The Add page writes relative paths such as `../images/my-picture.jpg` into question sets
+that people download and keep. Moving the pages breaks all of them at once, silently: the
+page still loads, the picture just never appears.
 
 The redirect costs one request on first load. Each page carries a
 `<link rel="canonical">` so search engines index the real URL rather than
 guessing from the redirect.
 
-## `practice-data.json` is a fallback, not a duplicate
+## The questions are stored twice
 
-It looks like a 2.2 MB copy of `js/practice-data.js`, and it nearly got deleted
-on that basis. Both `js/practice.js` and `js/add.js` fall back to fetching it
-when `window.PRACTICE_DATA` fails to load. It has been dropped from a deploy
-once already — that is why the workflow's **Check what was staged** step asserts
-its presence.
+`practice-data.json` looks like a copy of `js/practice-data.js`, and it nearly got deleted
+for that reason. Both `js/practice.js` and `js/add.js` fetch it when
+`window.PRACTICE_DATA` is missing. `tools/practice-file.js` writes both files, and
+`tools/check-questions.js` fails when they are not the same.
+
+## The site has no recordings
+
+The Listening tab reads the reading passages aloud with the Japanese voice of the browser.
+Until December 2026 it played 927 recordings, but the project did not say who owns them or
+under which license. Without them the site is 9 MB and no longer 258 MB.
 
 ## Sentence parser: known misreads
 
@@ -63,8 +66,7 @@ deliberate design goal — see the comments in `js/practice.js`.
 | Question | Answer lives in |
 | --- | --- |
 | Why 教科書体, why Japanese is never bold, why the two font stacks | `css/style.css`, `:root` |
-| Why the deploy stages `_site` by exclusion, and what `AUDIO_BASE` does | `.github/workflows/deploy-pages.yml` |
+| Why the deploy stages `_site` by exclusion | `.github/workflows/deploy-pages.yml` |
 | Why there are no Git LFS rules | `.gitattributes` |
-| Why the audio is not over-encoded (it averages 39 kbps VBR) | `tools/shrink-audio.py` docstring |
 | Why `404.html` sits at the root with absolute links | `404.html` |
 | How deinflection, segmentation and reading work | `js/sentence.js` header |
