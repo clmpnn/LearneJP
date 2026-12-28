@@ -1,8 +1,9 @@
-name: Deploy to GitHub Pages
+name: Check and publish
 
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,24 @@ permissions:
   id-token: write
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check every practice question
+        run: node tools/check-questions.js
+
+      - name: Check that word links lead to a real lesson
+        run: node tools/check-links.js
+
   deploy:
+    needs: checks
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # One release at a time. A newer push waits for the older one.
     concurrency:
